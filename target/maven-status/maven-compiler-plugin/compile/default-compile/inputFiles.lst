@@ -1,0 +1,14 @@
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/ComunicacaoApiApplication.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/api/ComunicacaoController.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/api/ComunicacaoControllerImpl.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/api/dto/ComunicacaoInDTO.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/api/dto/ComunicacaoOutDTO.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/business/converter/ComunicacaoConverter.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/business/service/ComunicacaoService.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/business/service/NotificacaoService.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/infraestructure/client/NotificacaoClient.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/infraestructure/config/DocConfig.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/infraestructure/entities/ComunicacaoEntity.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/infraestructure/enums/ModoEnvioEnum.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/infraestructure/enums/StatusEnvioEnum.java
+/home/mello/Documentos/Java/backend/agendador-tarefas/comunicacao_api/src/main/java/com/luizalebs/comunicacao_api/infraestructure/repositories/ComunicacaoRepository.java
