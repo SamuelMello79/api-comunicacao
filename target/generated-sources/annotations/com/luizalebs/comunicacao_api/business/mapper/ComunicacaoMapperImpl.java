@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-22T20:21:17-0300",
+    date = "2026-07-01T20:50:36-0300",
     comments = "version: 1.5.3.Final, compiler: javac, environment: Java 21.0.11 (Oracle Corporation)"
 )
 @Component

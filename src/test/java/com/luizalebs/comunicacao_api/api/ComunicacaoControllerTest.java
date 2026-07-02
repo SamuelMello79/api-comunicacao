@@ -8,8 +8,9 @@ import com.luizalebs.comunicacao_api.api.dto.ComunicacaoOutDTOFixture;
 import com.luizalebs.comunicacao_api.business.dto.ComunicacaoInDTO;
 import com.luizalebs.comunicacao_api.business.dto.ComunicacaoOutDTO;
 import com.luizalebs.comunicacao_api.business.service.ComunicacaoService;
-import com.luizalebs.comunicacao_api.infraestructure.entities.ComunicacaoEntity;
 import com.luizalebs.comunicacao_api.infraestructure.enums.StatusEnvioEnum;
+import com.luizalebs.comunicacao_api.infraestructure.expcetion.BadRequestException;
+import com.luizalebs.comunicacao_api.infraestructure.expcetion.NotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,13 +20,11 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MockMvcBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -35,10 +34,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class ComunicacaoControllerTest {
 
     @InjectMocks
-    ComunicacaoControllerImpl comunicacaoController;
+    private ComunicacaoControllerImpl comunicacaoController;
 
     @Mock
-    ComunicacaoService service;
+    private ComunicacaoService service;
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
@@ -55,6 +54,7 @@ public class ComunicacaoControllerTest {
     void setUp() throws JsonProcessingException {
         mockMvc = MockMvcBuilders
                 .standaloneSetup(comunicacaoController)
+                .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 
         objectMapper = new ObjectMapper();
@@ -184,7 +184,7 @@ public class ComunicacaoControllerTest {
 
     @Test
     @DisplayName("GET /periodo - Deve buscar comunicações por período e retornar 200")
-    void deveBuscarListaComunicacaoPorPeriodoQuandoExistemComunicacaoes() throws Exception {
+    void deveBuscarListaComunicacaoPorPeriodoQuandoExistemComunicacaoesERetornar200() throws Exception {
         LocalDateTime dataInicio = LocalDateTime.parse("2026-06-01T00:00:00");
         LocalDateTime dataFinal = LocalDateTime.parse("2026-06-30T23:59:59");
 
@@ -205,4 +205,47 @@ public class ComunicacaoControllerTest {
 
         verify(service).buscarListaComunicacaoPorPeriodo(dataInicio, dataFinal);
     }
+
+    @Test
+    @DisplayName("POST /agendar - Deve retornar 400 quando campos são inválidos")
+    void deveRetornar400QuandoDTOForNulo() throws Exception {
+        ComunicacaoInDTO dto = new ComunicacaoInDTO();
+
+        when(service.agendarComunicacao(dto))
+                .thenThrow(new BadRequestException("Comunicado nulo ou inválido!"));
+
+        String json = objectMapper.writeValueAsString(dto);
+
+        mockMvc.perform(post(url + "/agendar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value("Comunicado nulo ou inválido!"))
+                .andExpect(jsonPath("$.timestamp").exists());
+
+        verify(service).agendarComunicacao(dto);
+    }
+
+    @Test
+    @DisplayName("GET /{id} - Deve retornar 404 quando ID não encontrado")
+    void deveRetornar404QuandoIdNaoEncontrado() throws Exception {
+        Long idInexistente = -1L;
+
+        when(service.buscarComunicacaoPorId(idInexistente))
+                .thenThrow(new NotFoundException("Comunicado não encontrado!"));
+
+        mockMvc.perform(get(url + "/{id}", idInexistente)
+                .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Comunicado não encontrado!"))
+                .andExpect(jsonPath("$.timestamp").exists());
+
+        verify(service).buscarComunicacaoPorId(idInexistente);
+    }
+
 }

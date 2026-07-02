@@ -35,6 +35,12 @@ public class GlobalExceptionHandler {
                 .body(build(HttpStatus.CONFLICT, "Conflict", ex.getMessage()));
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErroOutDTO> handlerIllegalArgumentException(IllegalArgumentException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(build(HttpStatus.BAD_REQUEST, "Bad Request", ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErroOutDTO> handlerMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
 
