@@ -1,76 +1,170 @@
-# API de comunicação
-Um microserviço desenvolvido com o framework Spring responsável por receber e comunicar outros microserviços de envio de mensagem para o envio de Emails, SMS, Push e Whatsapp.
+# API de Comunicação
+
+Microserviço desenvolvido com **Spring Boot** responsável pelo gerenciamento de comunicações agendadas.
+
+A API permite:
+
+* agendar uma comunicação;
+* consultar comunicações pendentes por período;
+* alterar o status de uma comunicação;
+* cancelar um agendamento.
+
+O envio da mensagem é realizado por serviços externos (E-mail, SMS, Push ou WhatsApp), que consomem as informações disponibilizadas por esta API.
 
 ---
 
-## Endpoints da Aplicação
+# Endpoints
 
-1. **POST /api/comunicacao:** cria um agendamento de envio de mensagem
-Body da requisição
+## 1. Agendar comunicação
+
+**POST** `/api/comunicacao`
+
+Cria um novo agendamento de comunicação.
+
+### Corpo da requisição
+
 ```json
-  {
-    "dataHoraEnvio": "yyyy-MM-dd HH:mm:ss",
-    "nomeDestinatario": "null",
-    "emailDestinario": "null",
-    "telefoneDestinatario": "null",
-    "mensagem": "null",
-    "modoDeEnvio": "null"
-  }
-```
-Resposta da requisição:
-```json
-  {
-    "dataHoraEnvio": "yyyy-MM-dd HH:mm:ss",
-    "nomeDestinatario": "null",
-    "emailDestinario": "null",
-    "telefoneDestinatario": "null",
-    "mensagem": "null",
-    "modoDeEnvio": "null",
-    "statusEnvio": "null"
-  }
-```
-
-2. **PATCH /api/comunicacao:** busca o status de envio de mensagem a partir do email do destinatário
-A requisição precisa que seja passado o email do destinatário como parametro:
-
-Rota final: `/api/comunicacao?email={email}`
-
-Resposta da requisição:
-```json
-  {
-  "dataHoraEnvio": "yyyy-MM-dd HH:mm:ss",
-  "nomeDestinatario": "null",
-  "emailDestinario": "null",
-  "telefoneDestinatario": "null",
-  "mensagem": "null",
-  "modoDeEnvio": "null",
-  "statusEnvio": "null"
+{
+  "dataHoraEnvio": "2026-07-05T13:25:00",
+  "nomeDestinatario": "Teste",
+  "emailDestinatario": "teste@email.com",
+  "telefoneDestinatario": "15999999999",
+  "mensagem": "Mensagem de teste"
 }
 ```
 
-3. **GET /api/comunicacao:** cancela o envio de mensagem a partir do email do destinatário
-A requisição precisa que seja passado o email do destinatário como parametro:
+### Resposta
 
-Rota final: `/api/comunicacao?email={email}`
-
-Resposta da requisição:
 ```json
-  {
-      "dataHoraEnvio": "yyyy-MM-dd HH:mm:ss",
-      "nomeDestinatario": "null",
-      "emailDestinario": "null",
-      "telefoneDestinatario": "null",
-      "mensagem": "null",
-      "modoDeEnvio": "null",
-      "statusEnvio": "CANCELADO"
-    }
+{
+  "id": 1,
+  "dataHoraEnvio": "2026-07-05T13:25:00",
+  "nomeDestinatario": "Teste",
+  "emailDestinatario": "teste@email.com",
+  "telefoneDestinatario": "15999999999",
+  "mensagem": "Mensagem de teste",
+  "statusEnvio": "PENDENTE"
+}
 ```
 
+---
 
-## Ferramentas utilizadas
-- Java 17 -> Linguagem de programação
-- Spring Boot 3.3.0 -> Framework utilizado
-- MySQL -> Banco de dados
-- Docker -> Containerização do microserviço
+## 2. Buscar comunicações pendentes por período
 
+**GET** `/api/comunicacao/periodo`
 
+Retorna todas as comunicações com status **PENDENTE** dentro do período informado.
+
+### Parâmetros
+
+| Parâmetro  | Tipo          | Exemplo             |
+| ---------- | ------------- | ------------------- |
+| dataInicio | LocalDateTime | 2026-07-05T13:00:00 |
+| dataFinal  | LocalDateTime | 2026-07-05T14:00:00 |
+
+### Exemplo
+
+```text
+GET /api/comunicacao/periodo?dataInicio=2026-07-05T13:00:00&dataFinal=2026-07-05T14:00:00
+```
+
+### Resposta
+
+```json
+[
+  {
+    "id": 1,
+    "dataHoraEnvio": "2026-07-05T13:25:00",
+    "nomeDestinatario": "Teste",
+    "emailDestinatario": "teste@email.com",
+    "telefoneDestinatario": "15999999999",
+    "mensagem": "Mensagem de teste",
+    "statusEnvio": "PENDENTE"
+  }
+]
+```
+
+---
+
+## 3. Alterar status de uma comunicação
+
+**PATCH** `/api/comunicacao/alterar`
+
+Atualiza o status de uma comunicação.
+
+### Parâmetros
+
+| Parâmetro | Tipo            |
+| --------- | --------------- |
+| id        | Long            |
+| status    | StatusEnvioEnum |
+
+### Exemplo
+
+```text
+PATCH /api/comunicacao/alterar?id=1&status=ENVIADO
+```
+
+### Resposta
+
+```json
+{
+  "id": 1,
+  "dataHoraEnvio": "2026-07-05T13:25:00",
+  "nomeDestinatario": "Teste",
+  "emailDestinatario": "teste@email.com",
+  "telefoneDestinatario": "15999999999",
+  "mensagem": "Mensagem de teste",
+  "statusEnvio": "ENVIADO"
+}
+```
+
+---
+
+## 4. Cancelar comunicação
+
+**PATCH** `/api/comunicacao/{id}/cancelar`
+
+Cancela uma comunicação agendada.
+
+### Parâmetros
+
+| Parâmetro | Tipo |
+| --------- | ---- |
+| id        | Long |
+
+### Exemplo
+
+```text
+PATCH /api/comunicacao/1/cancelar
+```
+
+### Resposta
+
+```json
+{
+  "id": 1,
+  "dataHoraEnvio": "2026-07-05T13:25:00",
+  "nomeDestinatario": "Teste",
+  "emailDestinatario": "teste@email.com",
+  "telefoneDestinatario": "15999999999",
+  "mensagem": "Mensagem de teste",
+  "statusEnvio": "CANCELADO"
+}
+```
+
+---
+
+# Tecnologias utilizadas
+
+* Java 21
+* Spring Boot 3.3.0
+* Spring Data JPA
+* Spring Web
+* OpenFeign
+* MapStruct
+* MySQL
+* H2 Database (testes)
+* JUnit 5
+* Mockito
+* Docker
